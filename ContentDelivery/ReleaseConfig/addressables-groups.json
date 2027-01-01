@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "buildRemoteCatalog": true,
+  "bundleNamingMode": "AppendHashToAssetBundleName",
+  "estimatedUnityRuntimeOverheadMb": 68,
+  "targetCoreApkBandMb": {
+    "min": 200,
+    "max": 300
+  },
+  "groups": [
+    {
+      "name": "core_bootstrap",
+      "placement": "Local",
+      "packStrategy": "PackTogether",
+      "compression": "LZ4",
+      "requiredAtStartup": true,
+      "estimatedSizeMb": 45,
+      "contents": ["Boot scene", "Core services", "Save system", "Content Download Manager"],
+      "dependencies": []
+    },
+    {
+      "name": "core_ui_and_audio",
+      "placement": "Local",
+      "packStrategy": "PackTogether",
+      "compression": "LZ4",
+      "requiredAtStartup": true,
+      "estimatedSizeMb": 38,
+      "contents": ["MainMenu scene", "HUD & mobile touch controls", "Core Audio Mixer & UI SFX"],
+      "dependencies": ["core_bootstrap"]
+    },
+    {
+      "name": "core_prologue_scene",
+      "placement": "Local",
+      "packStrategy": "PackSeparately",
+      "compression": "LZ4",
+      "requiredAtStartup": true,
+      "estimatedSizeMb": 62,
+      "contents": ["Prologue scene", "Initial British town interior/exterior slice"],
+      "dependencies": ["core_bootstrap", "core_ui_and_audio"]
+    },
+    {
+      "name": "core_characters_base",
+      "placement": "Local",
+      "packStrategy": "PackTogether",
+      "compression": "LZ4",
+      "requiredAtStartup": true,
+      "estimatedSizeMb": 40,
+      "contents": ["Jee Miko first-person arms & rig", "Base shaders & Animator templates"],
+      "dependencies": ["core_bootstrap"]
+    },
+    {
+      "name": "env_laboratory_core",
+      "placement": "Remote",
+      "packStrategy": "PackSeparately",
+      "compression": "LZ4HC",
+      "requiredAtStartup": false,
+      "estimatedSizeMb": 340,
+      "contents": ["Laboratory scene (9 zones)", "Baked GI lightmaps", "Reflection probes"],
+      "dependencies": ["core_bootstrap", "core_characters_base"]
+    },
+    {
+      "name": "env_basement_core",
+      "placement": "Remote",
+      "packStrategy": "PackSeparately",
+      "compression": "LZ4HC",
+      "requiredAtStartup": false,
+      "estimatedSizeMb": 210,
+      "contents": ["Basement scene", "Generator room", "Containment overflow area"],
+      "dependencies": ["core_bootstrap", "env_laboratory_core"]
+    },
+    {
+      "name": "props_and_equipment",
+      "placement": "Remote",
+      "packStrategy": "PackSeparately",
+      "compression": "LZ4HC",
+      "requiredAtStartup": false,
+      "estimatedSizeMb": 240,
+      "contents": ["Lab instruments", "Medical devices", "CCTV & server racks"],
+      "dependencies": ["core_bootstrap"]
+    },
+    {
+      "name": "audio_extended_pack",
+      "placement": "Remote",
+      "packStrategy": "PackTogether",
+      "compression": "LZ4",
+      "requiredAtStartup": false,
+      "estimatedSizeMb": 160,
+      "contents": ["Extended layered ambience", "Psychological horror cues", "Spatial foley"],
+      "dependencies": ["core_ui_and_audio"]
+    },
+    {
+      "name": "chapters_ending_cinematics",
+      "placement": "Remote",
+      "packStrategy": "PackSeparately",
+      "compression": "LZ4HC",
+      "requiredAtStartup": false,
+      "estimatedSizeMb": 280,
+      "contents": ["Ending scene branches", "Timeline sequences", "Additional voice lines"],
+      "dependencies": ["env_laboratory_core", "env_basement_core"]
+    },
+    {
+      "name": "textures_high_res_optional",
+      "placement": "Remote",
+      "packStrategy": "PackSeparately",
+      "compression": "LZ4HC",
+      "requiredAtStartup": false,
+      "estimatedSizeMb": 320,
+      "contents": ["Optional 2K PBR upgrades for devices with >= 6 GB RAM"],
+      "dependencies": ["env_laboratory_core", "props_and_equipment"]
+    }
+  ]
+}

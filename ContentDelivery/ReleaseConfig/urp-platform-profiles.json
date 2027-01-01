@@ -1,0 +1,55 @@
+{
+  "profiles": [
+    {
+      "id": "URP_Windows_Balanced",
+      "platform": "Windows PC (x64)",
+      "renderScale": 1.0,
+      "antiAliasing": "SMAA High / MSAA 2x",
+      "hdr": true,
+      "shadowResolution": 2048,
+      "shadowDistanceMeters": 35,
+      "shadowCascades": 2,
+      "maxAdditionalLightsPerObject": 4,
+      "ssao": "Enabled (Low/Med)",
+      "reflectionProbeResolution": "256-512 px (Mixed)",
+      "postProcessing": "ACES Tonemap, Bloom, Vignette, Color Grading, Film Grain",
+      "textureCompression": "BC7 / DXT5",
+      "graphicsApis": "Direct3D 11 / Vulkan",
+      "targetFps": "60 FPS (VSync / Adjustable)"
+    },
+    {
+      "id": "URP_Android_Balanced",
+      "platform": "Android (Mid-High)",
+      "renderScale": 0.85,
+      "antiAliasing": "MSAA 2x (adaptive off)",
+      "hdr": true,
+      "shadowResolution": 1024,
+      "shadowDistanceMeters": 18,
+      "shadowCascades": 1,
+      "maxAdditionalLightsPerObject": 2,
+      "ssao": "Disabled (Baked AO)",
+      "reflectionProbeResolution": "128-256 px (Baked)",
+      "postProcessing": "ACES Tonemap, Low-res Bloom, Vignette, Color Grading",
+      "textureCompression": "ASTC 6x6 (ETC2 fallback)",
+      "graphicsApis": "Vulkan / OpenGLES 3.2",
+      "targetFps": "30-60 FPS Adaptive"
+    },
+    {
+      "id": "URP_Android_Performance",
+      "platform": "Android (Low RAM / Thermal Fallback)",
+      "renderScale": 0.70,
+      "antiAliasing": "Disabled / FXAA",
+      "hdr": false,
+      "shadowResolution": 512,
+      "shadowDistanceMeters": 12,
+      "shadowCascades": 1,
+      "maxAdditionalLightsPerObject": 1,
+      "ssao": "Disabled",
+      "reflectionProbeResolution": "64-128 px (Baked)",
+      "postProcessing": "Neutral Tonemap, Color Grading",
+      "textureCompression": "ASTC 8x8 / ETC2",
+      "graphicsApis": "OpenGLES 3.2 / Vulkan",
+      "targetFps": "30 FPS Locked"
+    }
+  ]
+}

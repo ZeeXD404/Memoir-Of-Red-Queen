@@ -1,0 +1,80 @@
+# Memoir of Red Queen — Remote Addressables Content Build Workflow
+# DRAFT: Builds remote bundles, computes SHA-256 manifest, and prepares CDN upload.
+# IMPORTANT: Do NOT treat GitHub Actions artifacts as permanent content hosting.
+# SECURITY NOTE: Pin all action versions to verified 40-char commit SHAs before production releases.
+
+name: Addressables Content Build
+
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: "Target build platform"
+        required: true
+        type: choice
+        default: Android
+        options:
+          - Android
+          - StandaloneWindows64
+      app_version:
+        description: "Compatible app version"
+        required: true
+        default: "0.1.0"
+
+permissions:
+  contents: read
+
+jobs:
+  build-content-packs:
+    name: Build Addressables (${{ github.event.inputs.platform }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout repository with Git LFS
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Verify Unity project exists
+        shell: bash
+        run: |
+          if [[ ! -f "ProjectSettings/ProjectVersion.txt" ]]; then
+            echo "::error::ProjectSettings/ProjectVersion.txt not found. Initialize the Unity 6 LTS project first."
+            exit 1
+          fi
+
+      - name: Validate manifest template and Addressables group JSON
+        shell: bash
+        run: |
+          python3 -m json.tool ContentDelivery/ReleaseConfig/addressables-groups.json > /dev/null
+          python3 -m json.tool ContentDelivery/Manifests/content-manifest.template.json > /dev/null
+
+      - name: Build Addressables bundles via GameCI
+        uses: game-ci/unity-builder@v6
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          targetPlatform: ${{ github.event.inputs.platform }}
+          buildMethod: UnityEditor.AddressableAssets.Settings.AddressableAssetSettings.BuildPlayerContent
+
+      - name: Generate SHA-256 checksums for ServerData bundles
+        shell: bash
+        run: |
+          TARGET_DIR="ServerData/${{ github.event.inputs.platform }}"
+          if [[ ! -d "${TARGET_DIR}" ]]; then
+            echo "::error::Expected Addressables output directory ${TARGET_DIR} not found."
+            exit 1
+          fi
+          find "${TARGET_DIR}" -type f | sort | xargs sha256sum > "${TARGET_DIR}/SHA256SUMS.txt"
+          cat "${TARGET_DIR}/SHA256SUMS.txt"
+
+      - name: Upload staging artifact for external CDN sync
+        uses: actions/upload-artifact@v4
+        with:
+          name: ContentPacks-${{ github.event.inputs.platform }}-${{ github.event.inputs.app_version }}
+          path: ServerData/${{ github.event.inputs.platform }}
+          retention-days: 7
+          if-no-files-found: error
