@@ -48,15 +48,22 @@ struct SemanticRigJoints {
     int spine2 = -1;
     int neck = -1;
     int head = -1;
+    int leftShoulder = -1;
     int leftArm = -1;
     int leftForeArm = -1;
+    int rightShoulder = -1;
     int rightArm = -1;
     int rightForeArm = -1;
     int leftUpLeg = -1;
     int leftLeg = -1;
+    int leftFoot = -1;
     int rightUpLeg = -1;
     int rightLeg = -1;
+    int rightFoot = -1;
 };
+
+struct WorldVertex;
+struct StaticMeshBatch;
 
 struct SkinnedMeshData {
     std::vector<SkinnedVertex> vertices;
@@ -75,6 +82,7 @@ struct SkinnedMeshData {
 ImageData decode_image_memory(const uint8_t* data, size_t size, int targetChannels = 4);
 WavData parse_wav_memory(const uint8_t* data, size_t size);
 SkinnedMeshData load_glb_from_memory(const uint8_t* data, size_t size);
+bool load_static_glb_from_memory(const uint8_t* data, size_t size, StaticMeshBatch& outBatch);
 
 void compute_sintya_joint_matrices(
     const SkinnedMeshData& mesh,

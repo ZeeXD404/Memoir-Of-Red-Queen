@@ -9,6 +9,7 @@
 #include "../engine/renderer_gles3.hpp"
 #include "../game/game_session.hpp"
 
+#include <algorithm>
 #include <chrono>
 #include <cmath>
 #include <cstdint>
@@ -65,19 +66,87 @@ struct AppEngine {
         if (assetsLoaded || !app || !app->activity) return;
         AAssetManager* mgr = app->activity->assetManager;
 
-        // Decode PBR materials
-        auto load_mat = [&](rq::MaterialId mat, const char* diffPath, const char* normPath) {
+        // Decode full PBR materials (Diffuse, Normal, Roughness, AO, Metallic)
+        auto load_mat = [&](rq::MaterialId mat,
+                            const char* diffPath,
+                            const char* normPath,
+                            const char* roughPath,
+                            const char* aoPath,
+                            float metallic) {
             auto dBytes = read_android_asset(mgr, diffPath);
             auto nBytes = read_android_asset(mgr, normPath);
+            auto rBytes = read_android_asset(mgr, roughPath);
+            auto aBytes = read_android_asset(mgr, aoPath);
             rq::ImageData dImg = rq::decode_image_memory(dBytes.data(), dBytes.size(), 4);
             rq::ImageData nImg = rq::decode_image_memory(nBytes.data(), nBytes.size(), 4);
-            renderer.upload_material_texture(mat, dImg, nImg);
+            rq::ImageData rImg = rq::decode_image_memory(rBytes.data(), rBytes.size(), 4);
+            rq::ImageData aImg = rq::decode_image_memory(aBytes.data(), aBytes.size(), 4);
+            renderer.upload_material_texture(mat, dImg, nImg, rImg, aImg, metallic);
         };
 
-        load_mat(rq::MatConcreteFloor, "Textures/concrete_floor_02_diff_1k.jpg", "Textures/concrete_floor_02_nor_gl_1k.jpg");
-        load_mat(rq::MatBrushedConcrete, "Textures/brushed_concrete_diff_1k.jpg", "Textures/brushed_concrete_nor_gl_1k.jpg");
-        load_mat(rq::MatAntiSkidTiles, "Textures/anti_skid_tiles_diff_1k.jpg", "Textures/anti_skid_tiles_nor_gl_1k.jpg");
-        load_mat(rq::MatBlueMetalPlate, "Textures/blue_metal_plate_diff_1k.jpg", "Textures/blue_metal_plate_nor_gl_1k.jpg");
+        load_mat(rq::MatConcreteFloor,
+                 "Textures/concrete_floor_02_diff_1k.jpg",
+                 "Textures/concrete_floor_02_nor_gl_1k.jpg",
+                 "Textures/concrete_floor_02_rough_1k.jpg",
+                 "Textures/concrete_floor_02_ao_1k.jpg",
+                 0.04f);
+        load_mat(rq::MatBrushedConcrete,
+                 "Textures/brushed_concrete_diff_1k.jpg",
+                 "Textures/brushed_concrete_nor_gl_1k.jpg",
+                 "Textures/brushed_concrete_rough_1k.jpg",
+                 "Textures/brushed_concrete_ao_1k.jpg",
+                 0.04f);
+        load_mat(rq::MatAntiSkidTiles,
+                 "Textures/anti_skid_tiles_diff_1k.jpg",
+                 "Textures/anti_skid_tiles_nor_gl_1k.jpg",
+                 "Textures/anti_skid_tiles_rough_1k.jpg",
+                 "Textures/anti_skid_tiles_ao_1k.jpg",
+                 0.06f);
+        load_mat(rq::MatBlueMetalPlate,
+                 "Textures/blue_metal_plate_diff_1k.jpg",
+                 "Textures/blue_metal_plate_nor_gl_1k.jpg",
+                 "Textures/blue_metal_plate_rough_1k.jpg",
+                 "Textures/blue_metal_plate_ao_1k.jpg",
+                 0.62f);
+
+        // Load bespoke Red Queen monitor UI & laboratory biohazard wall signage
+        {
+            auto scrBytes = read_android_asset(mgr, "Textures/redqueen_screen.jpg");
+            rq::ImageData scrImg = rq::decode_image_memory(scrBytes.data(), scrBytes.size(), 4);
+            renderer.upload_material_texture(rq::MatRedQueenScreen, scrImg, {}, {}, {}, 0.05f);
+
+            auto signBytes = read_android_asset(mgr, "Textures/lab_signage.jpg");
+            rq::ImageData signImg = rq::decode_image_memory(signBytes.data(), signBytes.size(), 4);
+            renderer.upload_material_texture(rq::MatLabSignage, signImg, {}, {}, {}, 0.25f);
+        }
+
+        // Load bespoke 3D GLB armored door & 6 lab props
+        {
+            auto doorBytes = read_android_asset(mgr, "Props/prop_armored_door.glb");
+            rq::StaticMeshBatch doorBatch;
+            if (rq::load_static_glb_from_memory(doorBytes.data(), doorBytes.size(), doorBatch)) {
+                renderer.upload_door_mesh(doorBatch);
+                LOGI("Loaded prop_armored_door.glb: %zu verts, %zu indices",
+                     doorBatch.vertices.size(), doorBatch.indices.size());
+            }
+
+            struct PropEntry { rq::PropMeshId id; const char* path; };
+            const PropEntry propList[] = {
+                {rq::PropCryoCapsule, "Props/prop_cryo_capsule.glb"},
+                {rq::PropRedQueenConsole, "Props/prop_redqueen_console.glb"},
+                {rq::PropCompoundingRig, "Props/prop_compounding_rig.glb"},
+                {rq::PropIndustrialLamp, "Props/prop_industrial_lamp.glb"},
+                {rq::PropReagentVial, "Props/prop_reagent_vial.glb"},
+                {rq::PropBreakerCabinet, "Props/prop_breaker_cabinet.glb"},
+            };
+            for (const auto& pe : propList) {
+                auto pBytes = read_android_asset(mgr, pe.path);
+                rq::StaticMeshBatch pBatch;
+                if (rq::load_static_glb_from_memory(pBytes.data(), pBytes.size(), pBatch)) {
+                    renderer.upload_prop_mesh(pe.id, pBatch);
+                }
+            }
+        }
 
         // Load rigged Sintya (Michelle.glb)
         auto glbBytes = read_android_asset(mgr, "Characters/Michelle.glb");
@@ -331,13 +400,14 @@ void android_main(struct android_app* state) {
         android_poll_source* source = nullptr;
         int timeoutMs = (engine.display != EGL_NO_DISPLAY && engine.hasFocus) ? 0 : -1;
 
-        while (ALooper_pollAll(timeoutMs, nullptr, &events, reinterpret_cast<void**>(&source)) >= 0) {
+        while (ALooper_pollOnce(timeoutMs, nullptr, &events, reinterpret_cast<void**>(&source)) >= 0) {
             if (source) source->process(state, source);
             if (state->destroyRequested) {
                 engine.audio.shutdown();
                 engine.term_display();
                 return;
             }
+            source = nullptr;
             timeoutMs = 0;
         }
 

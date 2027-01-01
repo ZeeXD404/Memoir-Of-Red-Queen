@@ -1,4 +1,5 @@
 #include "asset_loader.hpp"
+#include "world_lab.hpp"
 
 #define STB_IMAGE_IMPLEMENTATION
 #define STBI_ONLY_JPEG
@@ -394,14 +395,18 @@ SkinnedMeshData load_glb_from_memory(const uint8_t* data, size_t size) {
                     else if (has("Spine")) out.rig.spine = jid;
                     else if (has("Neck")) out.rig.neck = jid;
                     else if (has("Head") && !has("End")) out.rig.head = jid;
+                    else if (has("LeftShoulder")) out.rig.leftShoulder = jid;
                     else if (has("LeftArm")) out.rig.leftArm = jid;
                     else if (has("LeftForeArm")) out.rig.leftForeArm = jid;
+                    else if (has("RightShoulder")) out.rig.rightShoulder = jid;
                     else if (has("RightArm")) out.rig.rightArm = jid;
                     else if (has("RightForeArm")) out.rig.rightForeArm = jid;
                     else if (has("LeftUpLeg")) out.rig.leftUpLeg = jid;
                     else if (has("LeftLeg")) out.rig.leftLeg = jid;
+                    else if (has("LeftFoot")) out.rig.leftFoot = jid;
                     else if (has("RightUpLeg")) out.rig.rightUpLeg = jid;
                     else if (has("RightLeg")) out.rig.rightLeg = jid;
+                    else if (has("RightFoot")) out.rig.rightFoot = jid;
                 }
             }
         }
@@ -454,6 +459,18 @@ SkinnedMeshData load_glb_from_memory(const uint8_t* data, size_t size) {
     return out;
 }
 
+bool load_static_glb_from_memory(const uint8_t* data, size_t size, StaticMeshBatch& outBatch) {
+    SkinnedMeshData tmp = load_glb_from_memory(data, size);
+    if (!tmp.valid()) return false;
+    outBatch.vertices.resize(tmp.vertices.size());
+    for (size_t i = 0; i < tmp.vertices.size(); ++i) {
+        const auto& s = tmp.vertices[i];
+        outBatch.vertices[i] = {s.px, s.py, s.pz, s.nx, s.ny, s.nz, s.u, s.v};
+    }
+    outBatch.indices = std::move(tmp.indices);
+    return true;
+}
+
 void compute_sintya_joint_matrices(
     const SkinnedMeshData& mesh,
     int32_t fsmState,
@@ -479,45 +496,76 @@ void compute_sintya_joint_matrices(
         }
     };
 
-    const float strideFreq = (walkSpeed > 3.2f) ? 9.5f : 5.2f;
+    const float strideFreq = (walkSpeed > 3.2f) ? 9.2f : 5.0f;
     const float strideAmp = std::clamp(walkSpeed / 4.2f, 0.0f, 1.0f);
     const float gait = std::sin(animTime * strideFreq);
     const float gaitCos = std::cos(animTime * strideFreq);
+    const float breathe = std::sin(animTime * 1.75f);
+    const float microTwitch = (agitation > 0.35f)
+        ? (std::sin(animTime * 19.3f) * std::cos(animTime * 11.7f) * 0.065f * agitation)
+        : 0.0f;
 
-    // Relax arms out of T-pose naturally
-    float armDown = 1.15f; // ~66 deg down toward sides
-    float lArmSwing = gait * 0.42f * strideAmp;
-    float rArmSwing = -gait * 0.42f * strideAmp;
-
-    if (fsmState == 8 /* Attacking */) {
-        // Reaching lunge pose
-        apply_rot(mesh.rig.spine, Mat4::rotate_x(0.32f));
-        apply_rot(mesh.rig.leftArm, Mat4::rotate_z(armDown - 0.5f) * Mat4::rotate_x(-1.15f));
-        apply_rot(mesh.rig.rightArm, Mat4::rotate_z(-armDown + 0.5f) * Mat4::rotate_x(-1.15f));
-    } else if (fsmState == 0 /* Dormant */ || fsmState == 1 /* Resting */) {
-        apply_rot(mesh.rig.spine, Mat4::rotate_x(0.24f));
-        apply_rot(mesh.rig.head, Mat4::rotate_x(0.35f));
-        apply_rot(mesh.rig.leftArm, Mat4::rotate_z(armDown));
-        apply_rot(mesh.rig.rightArm, Mat4::rotate_z(-armDown));
-    } else {
-        apply_rot(mesh.rig.leftArm, Mat4::rotate_z(armDown) * Mat4::rotate_x(lArmSwing));
-        apply_rot(mesh.rig.rightArm, Mat4::rotate_z(-armDown) * Mat4::rotate_x(rArmSwing));
-        apply_rot(mesh.rig.leftForeArm, Mat4::rotate_x(-0.22f));
-        apply_rot(mesh.rig.rightForeArm, Mat4::rotate_x(-0.22f));
+    // Natural hip vertical bob & counter-pelvic yaw during locomotion
+    if (strideAmp > 0.05f && mesh.rig.hips >= 0) {
+        float bob = std::fabs(gait) * -0.042f * strideAmp;
+        apply_rot(mesh.rig.hips, Mat4::translate({0.0f, bob, 0.0f}) * Mat4::rotate_y(gait * 0.09f * strideAmp));
     }
 
-    // Eerie head tilt proportional to agitation / awakening
-    const float headTilt = (fsmState == 2 || fsmState == 6 || agitation > 0.40f)
-        ? (0.34f + std::sin(animTime * 7.5f) * 0.06f * agitation)
-        : (std::sin(animTime * 1.4f) * 0.05f);
-    apply_rot(mesh.rig.head, Mat4::rotate_z(headTilt));
+    // Counter-twist torso shoulders + subtle breathing heave
+    float torsoTwist = -gait * 0.11f * strideAmp;
+    apply_rot(mesh.rig.spine1, Mat4::rotate_x(breathe * 0.025f) * Mat4::rotate_y(torsoTwist * 0.5f));
+    apply_rot(mesh.rig.spine2, Mat4::rotate_x(breathe * 0.03f) * Mat4::rotate_y(torsoTwist * 0.5f));
 
-    // Leg walk cycle
+    // Shoulder collar drop + natural arm relaxation out of T-pose
+    apply_rot(mesh.rig.leftShoulder, Mat4::rotate_z(0.10f));
+    apply_rot(mesh.rig.rightShoulder, Mat4::rotate_z(-0.10f));
+
+    float armDown = 1.12f;
+    float lArmSwing = gait * 0.46f * strideAmp;
+    float rArmSwing = -gait * 0.46f * strideAmp;
+
+    if (fsmState == 8 /* Attacking */) {
+        apply_rot(mesh.rig.spine, Mat4::rotate_x(0.36f));
+        apply_rot(mesh.rig.leftArm, Mat4::rotate_z(armDown - 0.45f) * Mat4::rotate_x(-1.25f));
+        apply_rot(mesh.rig.rightArm, Mat4::rotate_z(-armDown + 0.45f) * Mat4::rotate_x(-1.25f));
+        apply_rot(mesh.rig.leftForeArm, Mat4::rotate_x(-0.35f));
+        apply_rot(mesh.rig.rightForeArm, Mat4::rotate_x(-0.35f));
+    } else if (fsmState == 0 /* Dormant */ || fsmState == 1 /* Resting */) {
+        apply_rot(mesh.rig.spine, Mat4::rotate_x(0.28f + breathe * 0.02f));
+        apply_rot(mesh.rig.neck, Mat4::rotate_x(0.24f));
+        apply_rot(mesh.rig.head, Mat4::rotate_x(0.32f));
+        apply_rot(mesh.rig.leftArm, Mat4::rotate_z(armDown + 0.06f) * Mat4::rotate_x(-0.18f));
+        apply_rot(mesh.rig.rightArm, Mat4::rotate_z(-armDown - 0.06f) * Mat4::rotate_x(-0.18f));
+        apply_rot(mesh.rig.leftForeArm, Mat4::rotate_x(-0.28f));
+        apply_rot(mesh.rig.rightForeArm, Mat4::rotate_x(-0.28f));
+    } else {
+        float pursueLean = (fsmState == 7 /* Pursuing */ || fsmState == 6 /* Aggressive */) ? 0.16f : 0.04f;
+        apply_rot(mesh.rig.spine, Mat4::rotate_x(pursueLean));
+        apply_rot(mesh.rig.leftArm, Mat4::rotate_z(armDown) * Mat4::rotate_x(lArmSwing - pursueLean * 0.5f));
+        apply_rot(mesh.rig.rightArm, Mat4::rotate_z(-armDown) * Mat4::rotate_x(rArmSwing - pursueLean * 0.5f));
+        apply_rot(mesh.rig.leftForeArm, Mat4::rotate_x(-0.26f - std::max(0.0f, -lArmSwing) * 0.35f));
+        apply_rot(mesh.rig.rightForeArm, Mat4::rotate_x(-0.26f - std::max(0.0f, -rArmSwing) * 0.35f));
+    }
+
+    // Eerie cervical cant + subtle horror twitch
+    const float headCant = (fsmState == 2 || fsmState == 6 || agitation > 0.40f)
+        ? (0.36f + microTwitch)
+        : (std::sin(animTime * 1.15f) * 0.055f + microTwitch * 0.4f);
+    apply_rot(mesh.rig.neck, Mat4::rotate_z(headCant * 0.35f));
+    apply_rot(mesh.rig.head, Mat4::rotate_z(headCant * 0.65f));
+
+    // Biomechanical leg + knee + ankle gait cycle
     if (strideAmp > 0.05f) {
-        apply_rot(mesh.rig.leftUpLeg, Mat4::rotate_x(-gait * 0.52f * strideAmp));
-        apply_rot(mesh.rig.rightUpLeg, Mat4::rotate_x(gait * 0.52f * strideAmp));
-        apply_rot(mesh.rig.leftLeg, Mat4::rotate_x(std::max(0.0f, gaitCos) * 0.60f * strideAmp));
-        apply_rot(mesh.rig.rightLeg, Mat4::rotate_x(std::max(0.0f, -gaitCos) * 0.60f * strideAmp));
+        float lHip = -gait * 0.54f * strideAmp;
+        float rHip = gait * 0.54f * strideAmp;
+        float lKnee = std::max(0.05f, gaitCos * 0.68f * strideAmp);
+        float rKnee = std::max(0.05f, -gaitCos * 0.68f * strideAmp);
+        apply_rot(mesh.rig.leftUpLeg, Mat4::rotate_x(lHip));
+        apply_rot(mesh.rig.rightUpLeg, Mat4::rotate_x(rHip));
+        apply_rot(mesh.rig.leftLeg, Mat4::rotate_x(lKnee));
+        apply_rot(mesh.rig.rightLeg, Mat4::rotate_x(rKnee));
+        apply_rot(mesh.rig.leftFoot, Mat4::rotate_x(-lKnee * 0.35f));
+        apply_rot(mesh.rig.rightFoot, Mat4::rotate_x(-rKnee * 0.35f));
     }
 
     // Compute world transforms recursively with memoization

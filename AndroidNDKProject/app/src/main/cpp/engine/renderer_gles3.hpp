@@ -29,11 +29,6 @@ struct RenderFrameParams {
     float sintyaWalkSpeed = 0.0f;
 };
 
-struct HudQuad {
-    float x, y, w, h;
-    float r, g, b, a;
-};
-
 class RendererGLES3 {
 public:
     bool init(int width, int height);
@@ -41,7 +36,15 @@ public:
     void shutdown();
 
     void upload_world(const LabWorld& world);
-    void upload_material_texture(MaterialId mat, const ImageData& diff, const ImageData& norm);
+    void upload_door_mesh(const StaticMeshBatch& doorBatch);
+    void upload_prop_mesh(PropMeshId id, const StaticMeshBatch& batch);
+    void upload_material_texture(
+        MaterialId mat,
+        const ImageData& diff,
+        const ImageData& norm,
+        const ImageData& rough = {},
+        const ImageData& ao = {},
+        float metallic = 0.05f);
     void upload_sintya_mesh(const SkinnedMeshData& mesh);
 
     void render_3d(const LabWorld& world, const SkinnedMeshData& sintyaMesh, const RenderFrameParams& params);
@@ -68,6 +71,7 @@ private:
     struct GpuMaterial {
         uint32_t diffTex = 0;
         uint32_t normTex = 0;
+        uint32_t ormTex = 0; // R=AO, G=Roughness, B=Metallic
         bool hasNorm = false;
     };
 
@@ -76,19 +80,28 @@ private:
 
     uint32_t worldProg_ = 0;
     uint32_t skinProg_ = 0;
+    uint32_t shadowProg_ = 0;
+    uint32_t skinShadowProg_ = 0;
     uint32_t hudProg_ = 0;
+
+    uint32_t shadowFbo_ = 0;
+    uint32_t shadowDepthTex_ = 0;
+    static constexpr int kShadowSize = 1024;
 
     GpuMesh worldMeshes_[MatCount]{};
     GpuMesh doorMesh_{};
+    GpuMesh propMeshes_[PropCount]{};
     GpuMaterial materials_[MatCount]{};
 
     GpuMesh sintyaGpuMesh_{};
     uint32_t sintyaDiffTex_ = 0;
     uint32_t sintyaNormTex_ = 0;
+    uint32_t sintyaOrmTex_ = 0;
     bool sintyaHasNorm_ = false;
 
     uint32_t whiteTex_ = 0;
     uint32_t flatNormTex_ = 0;
+    uint32_t defaultOrmTex_ = 0;
     uint32_t fontTex_ = 0;
 
     uint32_t hudVao_ = 0;
@@ -101,8 +114,10 @@ private:
     std::vector<Vertex2D> hudFontVerts_;
 
     void create_fallback_textures();
+    void create_shadow_fbo();
     void create_font_atlas();
-    static uint32_t upload_rgba_tex(const uint8_t* rgba, int w, int h, bool srgb);
+    static uint32_t upload_rgba_tex(const uint8_t* rgba, int w, int h, bool repeat = true);
+    static void upload_static_gpu_mesh(GpuMesh& gm, const StaticMeshBatch& batch);
 };
 
 } // namespace rq

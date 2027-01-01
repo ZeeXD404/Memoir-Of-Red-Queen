@@ -18,7 +18,9 @@ bool RendererGLES3::init(int w, int h) { width_ = w; height_ = h; return true; }
 void RendererGLES3::resize(int w, int h) { width_ = w; height_ = h; }
 void RendererGLES3::shutdown() {}
 void RendererGLES3::upload_world(const LabWorld&) {}
-void RendererGLES3::upload_material_texture(MaterialId, const ImageData&, const ImageData&) {}
+void RendererGLES3::upload_door_mesh(const StaticMeshBatch&) {}
+void RendererGLES3::upload_prop_mesh(PropMeshId, const StaticMeshBatch&) {}
+void RendererGLES3::upload_material_texture(MaterialId, const ImageData&, const ImageData&, const ImageData&, const ImageData&, float) {}
 void RendererGLES3::upload_sintya_mesh(const SkinnedMeshData&) {}
 void RendererGLES3::render_3d(const LabWorld&, const SkinnedMeshData&, const RenderFrameParams&) {}
 void RendererGLES3::begin_2d() {}
@@ -54,33 +56,79 @@ void expect(bool cond, const char* msg) {
 void test_real_assets() {
     const char* assetRoot = "AndroidNDKProject/app/src/main/assets";
 
-    // 1. Decode all 8 Poly Haven 1K PBR JPGs
-    const char* texFiles[8] = {
+    // 1. Decode all 16 Poly Haven 1K PBR JPGs (diff, nor_gl, rough, ao)
+    const char* pbrTexFiles[16] = {
         "Textures/concrete_floor_02_diff_1k.jpg",
         "Textures/concrete_floor_02_nor_gl_1k.jpg",
+        "Textures/concrete_floor_02_rough_1k.jpg",
+        "Textures/concrete_floor_02_ao_1k.jpg",
         "Textures/brushed_concrete_diff_1k.jpg",
         "Textures/brushed_concrete_nor_gl_1k.jpg",
+        "Textures/brushed_concrete_rough_1k.jpg",
+        "Textures/brushed_concrete_ao_1k.jpg",
         "Textures/anti_skid_tiles_diff_1k.jpg",
         "Textures/anti_skid_tiles_nor_gl_1k.jpg",
+        "Textures/anti_skid_tiles_rough_1k.jpg",
+        "Textures/anti_skid_tiles_ao_1k.jpg",
         "Textures/blue_metal_plate_diff_1k.jpg",
-        "Textures/blue_metal_plate_nor_gl_1k.jpg"
+        "Textures/blue_metal_plate_nor_gl_1k.jpg",
+        "Textures/blue_metal_plate_rough_1k.jpg",
+        "Textures/blue_metal_plate_ao_1k.jpg"
     };
-    for (const char* tf : texFiles) {
+    for (const char* tf : pbrTexFiles) {
         std::string full = std::string(assetRoot) + "/" + tf;
         auto bytes = read_file(full.c_str());
         rq::ImageData img = rq::decode_image_memory(bytes.data(), bytes.size(), 4);
         expect(img.valid() && img.width == 1024 && img.height == 1024, tf);
     }
-    std::printf("[PASS] Decoded 8 Poly Haven 1K PBR JPG textures (1024x1024 RGBA)\n");
 
-    // 2. Parse Sintya Michelle.glb & compute skeletal joint matrices
+    // Decode bespoke Red Queen UI screen & biohazard wall signage JPGs
+    const char* customTexFiles[2] = {
+        "Textures/redqueen_screen.jpg",
+        "Textures/lab_signage.jpg"
+    };
+    for (const char* ctf : customTexFiles) {
+        std::string full = std::string(assetRoot) + "/" + ctf;
+        auto bytes = read_file(full.c_str());
+        rq::ImageData img = rq::decode_image_memory(bytes.data(), bytes.size(), 4);
+        expect(img.valid() && img.width >= 512 && img.height >= 512, ctf);
+    }
+    std::printf("[PASS] Decoded all 18 PBR & bespoke horror JPG textures\n");
+
+    // 2. Parse all 7 bespoke 3D GLB lab props
+    const char* propGlbFiles[7] = {
+        "Props/prop_cryo_capsule.glb",
+        "Props/prop_redqueen_console.glb",
+        "Props/prop_compounding_rig.glb",
+        "Props/prop_industrial_lamp.glb",
+        "Props/prop_reagent_vial.glb",
+        "Props/prop_breaker_cabinet.glb",
+        "Props/prop_armored_door.glb"
+    };
+    size_t totalPropTris = 0;
+    for (const char* pf : propGlbFiles) {
+        auto bytes = read_file((std::string(assetRoot) + "/" + pf).c_str());
+        rq::StaticMeshBatch batch;
+        expect(rq::load_static_glb_from_memory(bytes.data(), bytes.size(), batch), pf);
+        expect(!batch.vertices.empty() && !batch.indices.empty() && (batch.indices.size() % 3 == 0), pf);
+        for (const auto& v : batch.vertices) {
+            expect(std::isfinite(v.px) && std::isfinite(v.py) && std::isfinite(v.pz) &&
+                   std::isfinite(v.nx) && std::isfinite(v.ny) && std::isfinite(v.nz) &&
+                   std::isfinite(v.u) && std::isfinite(v.v), pf);
+        }
+        totalPropTris += batch.indices.size() / 3;
+    }
+    std::printf("[PASS] Parsed all 7 bespoke 3D GLB props (%zu total smooth-shaded tris)\n", totalPropTris);
+
+    // 3. Parse Sintya Michelle.glb & compute skeletal joint matrices
     auto glbBytes = read_file((std::string(assetRoot) + "/Characters/Michelle.glb").c_str());
     rq::SkinnedMeshData mesh = rq::load_glb_from_memory(glbBytes.data(), glbBytes.size());
     expect(mesh.valid(), "Michelle.glb failed to parse");
     expect(mesh.vertices.size() == 16340, "Michelle vertex count mismatch");
     expect(mesh.indices.size() == 84318, "Michelle index count mismatch");
     expect(mesh.jointNodeIndices.size() == 65, "Michelle skin joint count mismatch");
-    expect(mesh.rig.hips >= 0 && mesh.rig.head >= 0 && mesh.rig.leftArm >= 0 && mesh.rig.rightUpLeg >= 0,
+    expect(mesh.rig.hips >= 0 && mesh.rig.head >= 0 && mesh.rig.leftArm >= 0 &&
+           mesh.rig.rightUpLeg >= 0 && mesh.rig.leftFoot >= 0 && mesh.rig.rightFoot >= 0,
            "Semantic Mixamo rig mapping failed");
     expect(mesh.diffuseTexture.valid() && mesh.normalTexture.valid(), "Michelle embedded textures missing");
 
@@ -92,10 +140,10 @@ void test_real_assets() {
             expect(std::isfinite(v), "NaN/Inf in skeletal skinning matrix");
         }
     }
-    std::printf("[PASS] Parsed Sintya Michelle.glb (%zu verts, %zu tris, 65 bones, diffuse+normal PNGs)\n",
+    std::printf("[PASS] Parsed Sintya Michelle.glb (%zu verts, %zu tris, 65 bones, gait/breath/tremor rig)\n",
                 mesh.vertices.size(), mesh.indices.size() / 3);
 
-    // 3. Parse all 12 real PCM WAV files
+    // 4. Parse all 12 real PCM WAV files
     const char* wavs[12] = {
         "Audio/Ambience/lab_hvac_ambience.wav",
         "Audio/SFX/footstep_concrete.wav",
@@ -124,6 +172,17 @@ void test_lab_world_physics_and_navigation() {
 
     expect(w.doors.size() == 6, "Expected 6 lab doors");
     expect(!w.staticColliders.empty(), "World colliders missing");
+    expect(w.propInstances.size() >= 15, "Bespoke 3D prop instances missing");
+    expect(!w.batches[rq::MatRedQueenScreen].indices.empty(), "Red Queen screen decal quad missing");
+    expect(!w.batches[rq::MatLabSignage].indices.empty(), "Lab biohazard signage decal quad missing");
+
+    const rq::Interactable* vial30 = w.find_interactable_by_id(30);
+    expect(vial30 != nullptr && !vial30->consumed, "Reagent vial id=30 must start unconsumed");
+    bool hasLinkedProp30 = false;
+    for (const auto& inst : w.propInstances) {
+        if (inst.linkedInteractableId == 30) hasLinkedProp30 = true;
+    }
+    expect(hasLinkedProp30, "PropInstance linked to reagent vial id=30 missing");
 
     // Player spawn at (0,0,-4.4) must walk unobstructed down +Z into corridor
     rq::Vec3 p{0.0f, 0.0f, -4.4f};
@@ -140,7 +199,7 @@ void test_lab_world_physics_and_navigation() {
     // Waypoint navigation from Morgue to Control Room
     rq::Vec3 nextWp = w.next_waypoint_toward({-7.2f, 0.0f, 16.2f}, {-5.0f, 0.0f, 8.0f});
     expect(std::isfinite(nextWp.x) && std::isfinite(nextWp.z), "Waypoint navigation failed");
-    std::printf("[PASS] LabWorld 9-zone geometry, capsule sliding collision, LOS raycast & BFS nav verified\n");
+    std::printf("[PASS] LabWorld 9-zone geometry, props/decals, capsule collision, LOS & BFS nav verified\n");
 }
 
 void test_full_gameplay_save_and_ending_journey() {
@@ -155,6 +214,19 @@ void test_full_gameplay_save_and_ending_journey() {
     session.start_new_game();
     expect(session.screen() == rq::ScreenMode::Playing, "start_new_game must enter Playing");
     expect(!session.basement_unlocked(), "Basement must start locked");
+
+    // Simulate picking up Reagent Vial 30 via interactable consumption
+    rq::LabWorld& mutableWorld = const_cast<rq::LabWorld&>(session.world());
+    bool markedConsumed = false;
+    for (auto& it : mutableWorld.interactables) {
+        if (it.id == 30) {
+            it.consumed = true;
+            markedConsumed = true;
+            break;
+        }
+    }
+    expect(markedConsumed && session.world().find_interactable_by_id(30)->consumed,
+           "Consuming reagent vial 30 must update find_interactable_by_id()->consumed");
 
     // Simulate 80 frames of movement & AI simulation
     session.set_move_axis(0.0f, 1.0f, true);

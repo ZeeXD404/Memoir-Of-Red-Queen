@@ -43,6 +43,15 @@ void append_box_mesh(
     add_face({x0, y0, z0}, {x1, y0, z0}, {x1, y0, z1}, {x0, y0, z1}, {0, -1, 0}, dx, dz);
 }
 
+void add_decal_quad(StaticMeshBatch& batch, Vec3 p0, Vec3 p1, Vec3 p2, Vec3 p3, Vec3 n) {
+    uint32_t base = static_cast<uint32_t>(batch.vertices.size());
+    batch.vertices.push_back({p0.x, p0.y, p0.z, n.x, n.y, n.z, 0.0f, 1.0f});
+    batch.vertices.push_back({p1.x, p1.y, p1.z, n.x, n.y, n.z, 1.0f, 1.0f});
+    batch.vertices.push_back({p2.x, p2.y, p2.z, n.x, n.y, n.z, 1.0f, 0.0f});
+    batch.vertices.push_back({p3.x, p3.y, p3.z, n.x, n.y, n.z, 0.0f, 0.0f});
+    batch.indices.insert(batch.indices.end(), {base, base + 1, base + 2, base, base + 2, base + 3});
+}
+
 void add_solid_box(
     LabWorld& world,
     MaterialId mat,
@@ -140,6 +149,7 @@ void LabWorld::build() {
     for (auto& b : batches) { b.vertices.clear(); b.indices.clear(); }
     doorUnitMesh.vertices.clear(); doorUnitMesh.indices.clear();
     staticColliders.clear();
+    propInstances.clear();
     doors.clear();
     interactables.clear();
     zoneLights.clear();
@@ -237,43 +247,60 @@ void LabWorld::build() {
     add_wall_z(*this, MatBlueMetalPlate, 4.5f, 25.9f, 31.1f, T, H);
     add_wall_x(*this, MatBlueMetalPlate, -4.6f, 4.6f, 31.0f, T, H);
 
-    // 3. REALISTIC LAB PROPS & WORKSTATIONS (Solid colliders + emissive accents)
-    // Entry Reception Desk (Side offset so spawn path is wide open!)
+    // 3. REALISTIC 3D GLB LAB PROPS, SCREENS, BIOHAZARD PLAQUES & COLLIDERS
+    // Entry Reception Desk + Desk Dossier & Wall Signage
     add_solid_box(*this, MatDarkProp, {-2.75f, 0.0f, -4.2f}, {-1.55f, 0.86f, -2.4f});
-    add_solid_box(*this, MatEmissiveRed, {-2.35f, 0.86f, -3.5f}, {-1.95f, 1.02f, -3.2f}, 1.0f, false); // Desk phone
+    add_solid_box(*this, MatEmissiveRed, {-2.35f, 0.86f, -3.5f}, {-1.95f, 1.02f, -3.2f}, 1.0f, false);
+    add_decal_quad(batches[MatLabSignage], {-2.86f, 1.15f, -3.8f}, {-2.86f, 1.15f, -2.8f}, {-2.86f, 2.05f, -2.8f}, {-2.86f, 2.05f, -3.8f}, {1, 0, 0});
 
-    // Jee Miko Study Desk
+    // Jee Miko Study Desk & Monitor
     add_solid_box(*this, MatDarkProp, {-8.2f, 0.0f, -3.8f}, {-5.8f, 0.82f, -2.2f});
-    add_solid_box(*this, MatEmissiveCyan, {-7.4f, 0.82f, -3.3f}, {-6.7f, 1.18f, -3.2f}, 1.0f, false);
+    add_decal_quad(batches[MatRedQueenScreen], {-7.45f, 0.84f, -3.18f}, {-6.65f, 0.84f, -3.18f}, {-6.65f, 1.32f, -3.18f}, {-7.45f, 1.32f, -3.18f}, {0, 0, 1});
 
-    // Red Queen Control Room: Server Racks & Main Terminal Console
+    // Red Queen Control Room: Server Racks, Workstation GLB Prop + Live Monitor Texture + Catalyst Pedestal
     add_solid_box(*this, MatBlueMetalPlate, {-9.6f, 0.0f, 4.7f}, {-8.6f, 2.35f, 6.2f});
     add_solid_box(*this, MatBlueMetalPlate, {-9.6f, 0.0f, 9.8f}, {-8.6f, 2.35f, 11.3f});
-    add_solid_box(*this, MatDarkProp, {-7.6f, 0.0f, 7.0f}, {-6.4f, 0.92f, 9.0f});
-    add_solid_box(*this, MatEmissiveCyan, {-7.3f, 0.92f, 7.45f}, {-7.18f, 1.50f, 8.55f}, 1.0f, false); // Red Queen Screen
+    add_solid_box(*this, MatDarkProp, {-9.3f, 0.0f, 7.3f}, {-8.2f, 0.86f, 8.7f}); // Catalyst stand
+    staticColliders.push_back({{-7.65f, 0.0f, 6.95f}, {-6.40f, 1.65f, 9.05f}});
+    propInstances.push_back({PropRedQueenConsole, MatDarkProp, Mat4::translate({-7.0f, 0.0f, 8.0f}), {0.42f, 0.48f, 0.54f}, 0.0f, -1});
+    // Crisp glowing Red Queen neural topology screen on workstation monitor
+    add_decal_quad(batches[MatRedQueenScreen], {-7.18f, 1.07f, 7.45f}, {-7.18f, 1.07f, 8.55f}, {-7.18f, 1.60f, 8.55f}, {-7.18f, 1.60f, 7.45f}, {1, 0, 0});
 
-    // Compounding Lab: Reaction Bench & Cryo Chamber
-    add_solid_box(*this, MatDarkProp, {6.2f, 0.0f, 6.8f}, {7.6f, 0.94f, 9.2f});
-    add_solid_box(*this, MatEmissiveCyan, {6.6f, 0.94f, 7.5f}, {7.2f, 1.48f, 8.5f}, 1.0f, false);
+    // Compounding Lab: Bespoke Arrhenius Chemistry Synthesis Rig GLB + Side Counters
+    staticColliders.push_back({{6.2f, 0.0f, 6.85f}, {7.6f, 1.55f, 9.15f}});
+    propInstances.push_back({PropCompoundingRig, MatBlueMetalPlate, Mat4::translate({6.9f, 0.0f, 8.0f}), {0.72f, 0.82f, 0.88f}, 0.0f, -1});
     add_solid_box(*this, MatDarkProp, {8.4f, 0.0f, 4.6f}, {9.7f, 0.88f, 5.8f});
     add_solid_box(*this, MatDarkProp, {8.4f, 0.0f, 10.2f}, {9.7f, 0.88f, 11.4f});
 
-    // Morgue & Containment Bay: Examination Slab (Sintya starts behind/beside it)
-    add_solid_box(*this, MatBlueMetalPlate, {-8.2f, 0.0f, 17.6f}, {-5.8f, 0.78f, 19.8f});
+    // Morgue & Containment Bay: Bespoke Cryo Containment Pod GLB + Biohazard Plaques
+    staticColliders.push_back({{-8.15f, 0.0f, 18.0f}, {-5.85f, 1.25f, 19.35f}});
+    propInstances.push_back({PropCryoCapsule, MatAntiSkidTiles, Mat4::translate({-7.0f, 0.0f, 18.7f}), {0.74f, 0.82f, 0.88f}, 0.0f, -1});
     add_solid_box(*this, MatDarkProp, {-4.8f, 0.0f, 14.0f}, {-3.2f, 0.84f, 15.0f});
+    add_decal_quad(batches[MatLabSignage], {-2.06f, 1.25f, 15.0f}, {-2.06f, 1.25f, 16.0f}, {-2.06f, 2.15f, 16.0f}, {-2.06f, 2.15f, 15.0f}, {1, 0, 0});
+    add_decal_quad(batches[MatLabSignage], {-7.5f, 1.25f, 21.86f}, {-6.5f, 1.25f, 21.86f}, {-6.5f, 2.15f, 21.86f}, {-7.5f, 2.15f, 21.86f}, {0, 0, -1});
 
-    // Power & Breaker Room: Transformer Cabinets & Main Breaker Box
+    // Power & Breaker Room: Transformer Cabinets + Bespoke Breaker Cabinet GLB
     add_solid_box(*this, MatBlueMetalPlate, {8.8f, 0.0f, 15.0f}, {9.9f, 2.20f, 18.0f});
-    add_solid_box(*this, MatEmissiveRed, {8.7f, 1.15f, 16.1f}, {8.82f, 1.75f, 16.9f}, 1.0f, false);
+    propInstances.push_back({PropBreakerCabinet, MatBlueMetalPlate, Mat4::translate({8.76f, 0.65f, 16.5f}), {0.65f, 0.50f, 0.45f}, 0.05f, -1});
 
-    // Basement Altar Core
+    // Pickable 3D Reagent Vial Props
+    propInstances.push_back({PropReagentVial, MatEmissiveCyan, Mat4::translate({9.0f, 0.88f, 5.2f}), {0.35f, 0.92f, 0.88f}, 0.25f, 30});
+    propInstances.push_back({PropReagentVial, MatEmissiveCyan, Mat4::translate({9.0f, 0.88f, 10.8f}), {0.42f, 0.72f, 0.98f}, 0.25f, 31});
+    propInstances.push_back({PropReagentVial, MatEmissiveRed, Mat4::translate({-8.7f, 0.86f, 8.0f}), {0.95f, 0.32f, 0.28f}, 0.30f, 32});
+
+    // Hanging Industrial Ceiling Lamps across the 9 zones
+    const Vec3 lampPositions[8] = {
+        {0.0f, H, -2.5f}, {0.0f, H, 6.0f}, {0.0f, H, 14.5f}, {-6.2f, H, 8.0f},
+        {6.2f, H, 8.0f}, {-6.2f, H, 17.5f}, {6.2f, H, 16.5f}, {0.0f, H, 28.5f}
+    };
+    for (const auto& lp : lampPositions) {
+        propInstances.push_back({PropIndustrialLamp, MatDarkProp, Mat4::translate(lp), {0.32f, 0.36f, 0.40f}, 0.0f, -1});
+    }
+
+    // Basement Altar Core + Neural Screen
     add_solid_box(*this, MatBlueMetalPlate, {-1.1f, 0.0f, 28.4f}, {1.1f, 1.05f, 30.0f});
     add_solid_box(*this, MatEmissiveCyan, {-0.45f, 1.05f, 28.85f}, {0.45f, 1.95f, 29.55f}, 1.0f, false);
-
-    // Ceiling fluorescent strips in key corridors/rooms (non-colliding visuals)
-    add_solid_box(*this, MatEmissiveCyan, {-0.4f, H - 0.06f, 4.5f}, {0.4f, H, 6.0f}, 1.0f, false);
-    add_solid_box(*this, MatEmissiveCyan, {-0.4f, H - 0.06f, 11.5f}, {0.4f, H, 13.0f}, 1.0f, false);
-    add_solid_box(*this, MatEmissiveCyan, {-0.4f, H - 0.06f, 18.0f}, {0.4f, H, 19.5f}, 1.0f, false);
+    add_decal_quad(batches[MatRedQueenScreen], {-0.42f, 1.15f, 28.83f}, {0.42f, 1.15f, 28.83f}, {0.42f, 1.85f, 28.83f}, {-0.42f, 1.85f, 28.83f}, {0, 0, -1});
 
     // 4. DOORS (6 Swinging Doors)
     auto add_door = [&](int32_t id, const char* name, Vec3 hinge, float closedYaw, bool locked, bool alongZ) {
@@ -318,7 +345,7 @@ void LabWorld::build() {
 
     interactables.push_back({30, InteractType::ReagentItem, 0, {9.0f, 1.0f, 5.2f}, 2.2f, "Ambil Neuro-Sedative (x2)"});
     interactables.push_back({31, InteractType::ReagentItem, 1, {9.0f, 1.0f, 10.8f}, 2.2f, "Ambil Cryo-Buffer (x2)"});
-    interactables.push_back({32, InteractType::ReagentItem, 2, {-9.0f, 1.0f, 8.0f}, 2.2f, "Ambil Synaptic Catalyst (x1)"});
+    interactables.push_back({32, InteractType::ReagentItem, 2, {-8.7f, 1.0f, 8.0f}, 2.2f, "Ambil Synaptic Catalyst (x1)"});
 
     interactables.push_back({40, InteractType::LightSwitch, 1, {-1.95f, 1.35f, 2.5f}, 2.0f, "Saklar Lampu Koridor Utama"});
     interactables.push_back({50, InteractType::BasementCore, 0, {0.0f, 1.4f, 29.2f}, 2.8f, "Aktifkan Inti Stabilisasi Sintya"});
@@ -447,6 +474,13 @@ const Interactable* LabWorld::find_best_interactable(
         }
     }
     return best;
+}
+
+const Interactable* LabWorld::find_interactable_by_id(int32_t id) const {
+    for (const auto& it : interactables) {
+        if (it.id == id) return &it;
+    }
+    return nullptr;
 }
 
 int LabWorld::nearest_waypoint(const Vec3& p) const {
