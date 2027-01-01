@@ -13,3 +13,10 @@ UnityProject/Obj/
 UnityProject/Builds/
 UnityProject/Logs/
 UnityProject/NativeCoreCPP/build/
+AndroidNDKProject/.gradle/
+AndroidNDKProject/.cxx/
+AndroidNDKProject/app/build/
+AndroidNDKProject/app/.cxx/
+AndroidNDKProject/build_host/
+AndroidNDKProject/local.properties
+dist_apk/

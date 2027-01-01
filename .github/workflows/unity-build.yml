@@ -1,8 +1,6 @@
 name: Memoir of Red Queen — Unity 6 Build (Android APK & Windows x64)
 
 on:
-  push:
-    branches: [ main, master ]
   workflow_dispatch:
 
 jobs:

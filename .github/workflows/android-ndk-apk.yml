@@ -1,0 +1,90 @@
+name: Memoir of Red Queen — Android C++ NDK APK (Zero License)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  verify_cpp_and_assets:
+    name: Verify C++20 Engine, GLB/Textures/Audio & Gameplay Simulation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile and run full host C++20 verification suite
+        run: |
+          mkdir -p AndroidNDKProject/build_host
+          g++ -std=c++20 -O2 -Wall -Wextra -Werror \
+            -IAndroidNDKProject/app/src/main/cpp \
+            -IAndroidNDKProject/app/src/main/cpp/core \
+            -IAndroidNDKProject/app/src/main/cpp/engine \
+            -IAndroidNDKProject/app/src/main/cpp/game \
+            -IAndroidNDKProject/app/src/main/cpp/third_party \
+            AndroidNDKProject/app/src/main/cpp/core/*.cpp \
+            AndroidNDKProject/app/src/main/cpp/engine/asset_loader.cpp \
+            AndroidNDKProject/app/src/main/cpp/engine/world_lab.cpp \
+            AndroidNDKProject/app/src/main/cpp/engine/audio_opensl.cpp \
+            AndroidNDKProject/app/src/main/cpp/game/game_session.cpp \
+            AndroidNDKProject/app/src/main/cpp/tests/ndk_engine_verification.cpp \
+            -o AndroidNDKProject/build_host/ndk_verify
+          ./AndroidNDKProject/build_host/ndk_verify
+
+  build_android_apk:
+    name: Build Android C++ NDK APK (ARM64 + ARMv7a)
+    needs: verify_cpp_and_assets
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Accept Android SDK Licenses & Install NDK 27.2 + CMake 3.22
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "platforms;android-35" \
+            "build-tools;35.0.0" \
+            "ndk;27.2.12479018" \
+            "cmake;3.22.1"
+
+      - name: Set up Gradle 8.11.1
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.11.1
+
+      - name: Generate Release Signing Keystore (Self-Signed Dev Key)
+        run: |
+          keytool -genkeypair -v \
+            -keystore /tmp/redqueen-dev.jks \
+            -alias redqueen \
+            -keyalg RSA -keysize 2048 -validity 3650 \
+            -storepass redqueen123 -keypass redqueen123 \
+            -dname "CN=MemoirOfRedQueen,O=RedQueenLab,C=ID"
+
+      - name: Build Debug & Signed Release APKs
+        working-directory: AndroidNDKProject
+        run: |
+          gradle assembleDebug --no-daemon --stacktrace
+          gradle assembleRelease --no-daemon --stacktrace \
+            -Pandroid.injected.signing.store.file=/tmp/redqueen-dev.jks \
+            -Pandroid.injected.signing.store.password=redqueen123 \
+            -Pandroid.injected.signing.key.alias=redqueen \
+            -Pandroid.injected.signing.key.password=redqueen123
+
+      - name: Collect & Rename APKs
+        run: |
+          mkdir -p dist_apk
+          cp AndroidNDKProject/app/build/outputs/apk/debug/app-debug.apk dist_apk/MemoirOfRedQueen-NDK-debug.apk
+          if [ -f AndroidNDKProject/app/build/outputs/apk/release/app-release.apk ]; then
+            cp AndroidNDKProject/app/build/outputs/apk/release/app-release.apk dist_apk/MemoirOfRedQueen-NDK-release.apk
+          fi
+          ls -lh dist_apk/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MemoirOfRedQueen-Android-NDK-APK
+          path: dist_apk/*.apk
