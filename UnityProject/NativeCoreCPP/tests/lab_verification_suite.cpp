@@ -121,10 +121,40 @@ static void test_perception_and_sintya_10_state_fsm_soak() {
                 transitions, attacks, mem.currentState);
 }
 
+static void test_horror_director_and_endings() {
+    RQDirectorRule rules[3] = {
+        {101, 2.0f, 30.0f, 3, 2.0f, 30.0f, 0.90f, -999.0f, 0},
+        {102, 1.4f, 25.0f, 4, 2.0f, 30.0f, 0.90f, -999.0f, 0},
+        {103, 1.1f, 20.0f, 5, 2.0f, 30.0f, 0.80f, -999.0f, 0}
+    };
+    RQDirectorContext ctx{50.0f, -999.0f, -1, 0.55f, 0.60f, 10.0f};
+
+    float score = 0.0f;
+    int32_t first = rq_director_select(rules, 3, &ctx, &score);
+    check(first == 101 && score > 1.0f, "Highest priority eligible rule must be selected first");
+
+    // Global cooldown must block immediate event
+    ctx.elapsedSeconds = 56.0f;
+    check(rq_director_select(rules, 3, &ctx, &score) == -1, "Global cooldown must block event spam");
+
+    // Anti-repetition must pick 102 rather than repeating 101
+    ctx.elapsedSeconds = 90.0f;
+    int32_t second = rq_director_select(rules, 3, &ctx, &score);
+    check(second == 102, "Anti-repetition must forbid repeating rule 101 immediately");
+
+    // Ending evaluator branches
+    check(rq_evaluate_ending(0.92f, 0.85f, 2, 0, 1) == 0, "True stabilization ending mismatch");
+    check(rq_evaluate_ending(0.60f, 0.55f, 1, 1, 0) == 1, "Fragmented awakening ending mismatch");
+    check(rq_evaluate_ending(0.28f, 0.40f, 1, 3, 1) == 2, "Obsession consumed ending mismatch");
+
+    std::printf("[PASS] Phase 6-7 Director & Endings: first=%d second=%d, 3 endings verified\n", first, second);
+}
+
 int main() {
     test_neural_hopfield_convergence_and_thermal_rk4();
     test_arrhenius_compounding();
     test_perception_and_sintya_10_state_fsm_soak();
+    test_horror_director_and_endings();
     std::printf("ALL NATIVE C++20 RESEARCH & STRESS TESTS PASSED.\n");
     return 0;
 }

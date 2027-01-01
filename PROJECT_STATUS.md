@@ -1,29 +1,32 @@
 # Memoir of Red Queen — Project Status
 
 **Last Updated:** 2027-01-01  
-**Active Phase:** Phases 1–5 Source, Assets & Scene Builders Staged (Awaiting Unity 6 LTS Editor Execution)  
-**Overall Project Status:** **Phases 1–5 C# Modules, Editor Builders, Tests & 43 Verified Binary Assets Staged in `/UnityProject/`; Unity Compilation & Runtime Testing Pending Unity 6 LTS Workstation**
+**Active Phase:** Phases 0–9 Full Codebase, Native C++20 Core & Verified Assets Staged (Unity 6 LTS Editor Build Pending)  
+**Overall Project Status:** **All Phases 1–9 Modular C# Systems, 6-Scene Builders, Release Build Pipelines, C++20 Native Plugin (`libRedQueenCore.so`), and 43 Binary Assets Staged; Unity Editor Compilation & Target Device Profiling Pending Unity 6 LTS Workstation**
 
 ---
 
 ## 1. Environment Snapshot
 
 - **Workspace Path:** `/app/applet`
-- **Unity Project Staged Path:** `/app/applet/UnityProject`
-- **Unity Editor / .NET / Android SDK:** **Not installed** in this container (`unity`, `unity-hub`, `dotnet`, `mono`, `blender`, `java`, `gradle`, `adb` absent).
-- **Web Template Isolation:** Root React/Vite template (`package.json`, `src/`, `index.html`) preserved untouched and isolated from `/UnityProject/`.
+- **Unity Project Path:** `/app/applet/UnityProject`
+- **Native C++20 Toolchain:** `g++ (Debian 12.2.0) -std=c++20 -O2 -Wall -Wextra -Werror` (**Installed & Verified**)
+- **Unity Editor / .NET / Android SDK:** **Not installed** in this container.
+- **Web Template Isolation:** Root React/Vite template (`package.json`, `src/`, `index.html`) preserved untouched.
 
 ---
 
 ## 2. Feature & System Implementation Matrix
 
-| Phase | Domain | Staged Code / Assets | Runtime / Unity Status |
+| Phase | Domain | Staged Code / Native Core / Assets | Verification Status |
 | --- | --- | --- | --- |
-| **Phase 0** | Design, Architecture, Technical Spec, Roadmap, Pipeline | **Complete** (8 authoritative docs) | Verified |
-| **Phase 1** | Core (`ServiceRegistry`, `EventBus`), `GameManager`, `SceneLoader`, `PlatformInputService`, `AudioService`, `AtomicJsonSaveService`, `FirstPersonPlayerController`, `FirstPersonCameraController`, `InteractionDetector` + Interactables, `MainMenu`/`Pause`/`Settings`/`Hud`/`MobileControls` UI | **C# Staged** (`.asmdef` DAG validated) | **Unverified** (requires Unity 6 LTS C# compile & PlayMode) |
-| **Phase 2** | 9-Zone + Basement `LabZoneDefinition`, `ZoneLightingController`, `LaboratoryZoneRegistry`, `Editor/LaboratorySceneBuilder.cs`, 4 Poly Haven CC0 1K PBR material sets, 5 Poly Haven CC0 FBX props | **C# + 40 Binary Files Staged** | **Unverified** (`NavMesh` & URP bake require Unity 6 Editor) |
-| **Phase 3** | `JeeMikoAnimatorBridge`, `SintyaAnimatorBridge`, `SintyaFacialExpressionDriver`, `readyplayer.me.glb` (10 morph targets), `Michelle.glb` (rigged humanoid), `Soldier.glb` (`Idle`/`Walk`/`Run` ref) | **C# + 3 Verified GLBs Staged** | **Unverified** (`glTFast` import & Avatar mapping require Unity 6 Editor) |
-| **Phase 4** | `InventoryService`, `InventoryItemCatalog`, `InventoryHost`, `ResearchRepository`, `RedQueenModelEngine`, `ExperimentCompoundingEngine`, `ExperimentBenchInteractable`, `WorkstationTerminalInteractable`, `ResearchTerminalUI` | **C# Staged** | **Unverified** (NUnit EditMode tests staged; uncompiled here) |
-| **Phase 5** | `PerceptionMath`, `SintyaPerceptionSystem`, `SintyaMemoryModel`, `SintyaBrain` (10-state FSM), `SintyaAgentController` (NavMesh + anti-stuck + unobserved relocation guard) | **C# Staged** | **Unverified in Unity** (Native C++20 10,000-tick AI soak passed) |
-| **Native C++20 Core** | `NativeCoreCPP/` (Hopfield Neural Attractor + RK4 Thermal ODE, Arrhenius Compounding, Acoustic/Optical Perception, 10-State Sintya FSM) + `NativeCoreBridge.cs` + `libRedQueenCore.so` | **Compiled (`g++ 12.2 -O2 -Werror`)** | **Verified natively** (`rq_lab_tests` passed all unit & 10,000-tick soak checks) |
-| **Phases 6–9** | Horror Director, Story/Cinematics, Full Integration, Optimization/Release | **Planned (Not Started)** | Pending Phases 1–5 verification in Unity 6 |
+| **Phase 0** | Design, Architecture, Tech Spec, Roadmap, Asset Pipeline | **Complete** (8 docs) | Verified |
+| **Phase 1** | Core, Events, GameManager, Input (PC/Android), Player, Camera, Interaction, Audio (12 synthesized PCM `.wav`), Atomic JSON Save, Full UI Builders | **C# + 12 WAVs + UI Builders Ready** | `.asmdef` DAG, WAV headers & syntax audited; Unity compile via Editor/CI |
+| **Phase 2** | 9-Zone Lab + Basement (enclosed walls/doorways/lights), URP PBR Materials, Scene Builder, 40 CC0 Poly Haven PBR/FBX files | **C# + Materials + 40 Files Ready** | Binary headers verified; Unity scene/NavMesh bake via `CiBatchEntryPoints` |
+| **Phase 3** | Jee Miko & Sintya `AnimatorController` Builder + 3 GLB models (`readyplayer.me.glb`, `Michelle.glb`, `Soldier.glb`) | **C# + Animator Builder + 3 GLBs Ready** | GLB v2 headers/skins/morphs verified; Unity `glTFast` via Editor/CI |
+| **Phase 4** | Inventory, Research Repository, Red Queen Neural Tuning, Experiment Compounding | **C# + C++20 Core Ready** | **C++20 Hopfield + RK4 + Arrhenius verified**; Unity EditMode in CI |
+| **Phase 5** | Acoustic/Visual Perception, Memory Model, 10-State Sintya FSM, NavMesh + Anti-Stuck Agent | **C# + C++20 Core Ready** | **C++20 10,000-tick AI soak passed**; Unity runtime nav via Editor/CI |
+| **Phase 6** | Horror Director (contextual priority, cooldowns, hourly cap, anti-repetition) | **C# + C++20 Core Ready** | **C++20 Director tests passed** |
+| **Phase 7** | DialogueRunner, Prologue Threat Sequence, ObjectiveGraph DAG, 3-Branch EndingEvaluator, HUD/Ending UI | **C# + C++20 Core Ready** | **C++20 Ending tests passed** |
+| **Phase 8** | 6-Scene Pipeline (`Boot -> MainMenu -> Prologue -> Laboratory -> Basement -> Ending`) + Cross-Scene Save Triggers | **C# + Full Scene Builder Ready** | `.asmdef` & syntax clean; `.unity` files generated via `BuildAllScenes` / CI |
+| **Phase 9 & CI** | Android `ASTC 6x6` + Vorbis Optimizer, `CiBatchEntryPoints`, `.github/workflows/unity-build.yml`, Git Repo Initialized | **CI/CD + Git Initialized** | Ready for `git push` -> GitHub Actions APK & Windows64 build (requires `UNITY_LICENSE` secret) |

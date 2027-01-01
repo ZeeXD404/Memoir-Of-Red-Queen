@@ -1,0 +1,19 @@
+{
+  "name": "RedQueen.Gameplay.Objectives",
+  "rootNamespace": "RedQueen.Gameplay.Objectives",
+  "references": [
+    "RedQueen.Systems.Core",
+    "RedQueen.Systems.Events",
+    "RedQueen.Systems.Save",
+    "RedQueen.Systems.Dialogue"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

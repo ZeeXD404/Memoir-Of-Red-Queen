@@ -18,8 +18,13 @@
     "RedQueen.Characters",
     "RedQueen.AI.Perception",
     "RedQueen.AI.SintyaAI",
+    "RedQueen.AI.HorrorDirector",
+    "RedQueen.Systems.Dialogue",
+    "RedQueen.Gameplay.Objectives",
     "RedQueen.UI",
     "Unity.AI.Navigation",
+    "Unity.InputSystem",
+    "UnityEngine.UI",
     "Unity.RenderPipelines.Universal.Runtime"
   ],
   "includePlatforms": [

@@ -10,6 +10,7 @@ add_library(RedQueenCore SHARED
     src/compounding_physics.cpp
     src/sintya_ai_core.cpp
     src/locomotion_physics.cpp
+    src/horror_director.cpp
 )
 
 target_include_directories(RedQueenCore PUBLIC include)

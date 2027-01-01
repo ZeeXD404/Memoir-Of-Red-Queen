@@ -182,4 +182,60 @@ namespace RedQueen.Systems.Events
             Message = message;
         }
     }
+
+    public readonly struct AnomalyTriggeredEvent
+    {
+        public string EventId { get; }
+        public string Category { get; }
+        public float PriorityScore { get; }
+
+        public AnomalyTriggeredEvent(string eventId, string category, float priorityScore)
+        {
+            EventId = eventId;
+            Category = category;
+            PriorityScore = priorityScore;
+        }
+    }
+
+    public readonly struct ObjectiveUpdatedEvent
+    {
+        public string ActiveObjectiveId { get; }
+        public string Description { get; }
+        public int CompletedCount { get; }
+
+        public ObjectiveUpdatedEvent(string activeObjectiveId, string description, int completedCount)
+        {
+            ActiveObjectiveId = activeObjectiveId;
+            Description = description;
+            CompletedCount = completedCount;
+        }
+    }
+
+    public readonly struct DialogueLineEvent
+    {
+        public string Speaker { get; }
+        public string Text { get; }
+        public float DurationSeconds { get; }
+
+        public DialogueLineEvent(string speaker, string text, float durationSeconds)
+        {
+            Speaker = speaker;
+            Text = text;
+            DurationSeconds = durationSeconds;
+        }
+    }
+
+    public readonly struct EndingTriggeredEvent
+    {
+        public string EndingId { get; }
+        public string Title { get; }
+        public string Summary { get; }
+
+        public EndingTriggeredEvent(string endingId, string title, string summary)
+        {
+            EndingId = endingId;
+            Title = title;
+            Summary = summary;
+        }
+    }
 }

@@ -14,7 +14,9 @@
     "RedQueen.Gameplay.Research",
     "RedQueen.Gameplay.Experiments",
     "RedQueen.AI.Perception",
-    "RedQueen.AI.SintyaAI"
+    "RedQueen.AI.SintyaAI",
+    "RedQueen.AI.HorrorDirector",
+    "RedQueen.Gameplay.Objectives"
   ],
   "includePlatforms": [
     "Editor"

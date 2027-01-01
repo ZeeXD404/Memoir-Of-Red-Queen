@@ -131,6 +131,40 @@ RQ_EXPORT RQSintyaDecision rq_sintya_tick(RQSintyaMemory* mem, const RQSintyaInp
 
 RQ_EXPORT float rq_locomotion_noise_db(int32_t stance, float speedMetersPerSec);
 
+typedef struct RQDirectorRule {
+    int32_t ruleId;
+    float basePriority;
+    float cooldownSeconds;
+    int32_t maxHourlyOccurrences;
+    float minDistanceMeters;
+    float maxDistanceMeters;
+    float maxStabilityAllowed;
+    float lastTriggeredAt;
+    int32_t hourlyCount;
+} RQDirectorRule;
+
+typedef struct RQDirectorContext {
+    float elapsedSeconds;
+    float lastGlobalEventAt;
+    int32_t lastChosenRuleId;
+    float sintyaStability;
+    float sintyaAgitation;
+    float distanceToSintya;
+} RQDirectorContext;
+
+RQ_EXPORT int32_t rq_director_select(
+    RQDirectorRule* rules,
+    int32_t ruleCount,
+    RQDirectorContext* ctx,
+    float* outScore);
+
+RQ_EXPORT int32_t rq_evaluate_ending(
+    float sintyaStability,
+    float redQueenCoherence,
+    int32_t docsCount,
+    int32_t traumaFailures,
+    int32_t basementUnlocked);
+
 #ifdef __cplusplus
 }
 #endif

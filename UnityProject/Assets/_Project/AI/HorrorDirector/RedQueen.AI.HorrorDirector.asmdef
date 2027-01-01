@@ -1,0 +1,22 @@
+{
+  "name": "RedQueen.AI.HorrorDirector",
+  "rootNamespace": "RedQueen.AI.HorrorDirector",
+  "references": [
+    "RedQueen.Systems.Core",
+    "RedQueen.Systems.Events",
+    "RedQueen.Gameplay.Interaction",
+    "RedQueen.Gameplay.Environment",
+    "RedQueen.AI.SintyaAI",
+    "RedQueen.Systems.Audio",
+    "RedQueen.Systems.Save"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

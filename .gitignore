@@ -6,3 +6,10 @@ coverage/
 *.log
 .env*
 !.env.example
+.aistudio/
+UnityProject/Library/
+UnityProject/Temp/
+UnityProject/Obj/
+UnityProject/Builds/
+UnityProject/Logs/
+UnityProject/NativeCoreCPP/build/

@@ -11,6 +11,7 @@
     "RedQueen.Gameplay.Inventory",
     "RedQueen.Gameplay.Research",
     "RedQueen.Gameplay.Experiments",
+    "RedQueen.Gameplay.Objectives",
     "Unity.InputSystem",
     "UnityEngine.UI"
   ],
