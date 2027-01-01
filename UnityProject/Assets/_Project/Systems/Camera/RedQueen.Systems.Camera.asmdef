@@ -1,0 +1,18 @@
+{
+  "name": "RedQueen.Systems.Camera",
+  "rootNamespace": "RedQueen.Systems.Camera",
+  "references": [
+    "RedQueen.Systems.Core",
+    "RedQueen.Systems.Events",
+    "RedQueen.Systems.Input"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

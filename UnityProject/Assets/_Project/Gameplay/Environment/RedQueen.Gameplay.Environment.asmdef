@@ -1,0 +1,19 @@
+{
+  "name": "RedQueen.Gameplay.Environment",
+  "rootNamespace": "RedQueen.Gameplay.Environment",
+  "references": [
+    "RedQueen.Systems.Core",
+    "RedQueen.Systems.Events",
+    "RedQueen.Gameplay.Interaction",
+    "Unity.AI.Navigation"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

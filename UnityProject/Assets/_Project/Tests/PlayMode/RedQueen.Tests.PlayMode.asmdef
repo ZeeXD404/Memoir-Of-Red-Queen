@@ -1,0 +1,36 @@
+{
+  "name": "RedQueen.Tests.PlayMode",
+  "rootNamespace": "RedQueen.Tests.PlayMode",
+  "references": [
+    "UnityEngine.TestRunner",
+    "UnityEditor.TestRunner",
+    "RedQueen.Systems.Core",
+    "RedQueen.Systems.Events",
+    "RedQueen.Systems.Input",
+    "RedQueen.Systems.Camera",
+    "RedQueen.Systems.Save",
+    "RedQueen.Systems.Audio",
+    "RedQueen.Systems.GameManager",
+    "RedQueen.Gameplay.Interaction",
+    "RedQueen.Gameplay.Player",
+    "RedQueen.Gameplay.Inventory",
+    "RedQueen.Gameplay.Research",
+    "RedQueen.Gameplay.Experiments",
+    "RedQueen.AI.Perception",
+    "RedQueen.AI.SintyaAI",
+    "RedQueen.UI"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": true,
+  "precompiledReferences": [
+    "nunit.framework.dll"
+  ],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "UNITY_INCLUDE_TESTS"
+  ],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

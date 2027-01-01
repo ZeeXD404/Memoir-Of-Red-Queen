@@ -1,0 +1,22 @@
+{
+  "name": "RedQueen.Gameplay.Player",
+  "rootNamespace": "RedQueen.Gameplay.Player",
+  "references": [
+    "RedQueen.Systems.Core",
+    "RedQueen.Systems.Events",
+    "RedQueen.Systems.Input",
+    "RedQueen.Systems.Camera",
+    "RedQueen.Gameplay.Interaction",
+    "RedQueen.Systems.Audio",
+    "RedQueen.Systems.Save"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

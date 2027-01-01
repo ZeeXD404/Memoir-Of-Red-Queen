@@ -1,0 +1,34 @@
+{
+  "name": "RedQueen.Tests.EditMode",
+  "rootNamespace": "RedQueen.Tests.EditMode",
+  "references": [
+    "UnityEngine.TestRunner",
+    "UnityEditor.TestRunner",
+    "RedQueen.Systems.Core",
+    "RedQueen.Systems.Events",
+    "RedQueen.Systems.Save",
+    "RedQueen.Systems.GameManager",
+    "RedQueen.Gameplay.Player",
+    "RedQueen.Gameplay.Interaction",
+    "RedQueen.Gameplay.Inventory",
+    "RedQueen.Gameplay.Research",
+    "RedQueen.Gameplay.Experiments",
+    "RedQueen.AI.Perception",
+    "RedQueen.AI.SintyaAI"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": true,
+  "precompiledReferences": [
+    "nunit.framework.dll"
+  ],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "UNITY_INCLUDE_TESTS"
+  ],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

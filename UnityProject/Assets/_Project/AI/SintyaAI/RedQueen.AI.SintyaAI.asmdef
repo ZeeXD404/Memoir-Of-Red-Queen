@@ -1,0 +1,22 @@
+{
+  "name": "RedQueen.AI.SintyaAI",
+  "rootNamespace": "RedQueen.AI.SintyaAI",
+  "references": [
+    "RedQueen.Systems.Core",
+    "RedQueen.Systems.Events",
+    "RedQueen.AI.Perception",
+    "RedQueen.Characters",
+    "RedQueen.Systems.Audio",
+    "RedQueen.Systems.Save",
+    "Unity.AI.Navigation"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

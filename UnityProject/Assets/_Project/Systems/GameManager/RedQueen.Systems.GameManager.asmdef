@@ -1,0 +1,20 @@
+{
+  "name": "RedQueen.Systems.GameManager",
+  "rootNamespace": "RedQueen.Systems.GameManager",
+  "references": [
+    "RedQueen.Systems.Core",
+    "RedQueen.Systems.Events",
+    "RedQueen.Systems.Input",
+    "RedQueen.Systems.Save",
+    "RedQueen.Systems.Audio"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

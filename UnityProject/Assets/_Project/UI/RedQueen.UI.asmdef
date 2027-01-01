@@ -1,0 +1,26 @@
+{
+  "name": "RedQueen.UI",
+  "rootNamespace": "RedQueen.UI",
+  "references": [
+    "RedQueen.Systems.Core",
+    "RedQueen.Systems.Events",
+    "RedQueen.Systems.Input",
+    "RedQueen.Systems.GameManager",
+    "RedQueen.Systems.Save",
+    "RedQueen.Systems.Audio",
+    "RedQueen.Gameplay.Inventory",
+    "RedQueen.Gameplay.Research",
+    "RedQueen.Gameplay.Experiments",
+    "Unity.InputSystem",
+    "UnityEngine.UI"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

@@ -1,0 +1,16 @@
+{
+  "name": "RedQueen.Systems.Events",
+  "rootNamespace": "RedQueen.Systems.Events",
+  "references": [
+    "RedQueen.Systems.Core"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

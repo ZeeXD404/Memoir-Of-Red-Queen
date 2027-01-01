@@ -1,0 +1,21 @@
+{
+  "name": "RedQueen.Gameplay.Experiments",
+  "rootNamespace": "RedQueen.Gameplay.Experiments",
+  "references": [
+    "RedQueen.Systems.Core",
+    "RedQueen.Systems.Events",
+    "RedQueen.Gameplay.Interaction",
+    "RedQueen.Gameplay.Inventory",
+    "RedQueen.Gameplay.Research",
+    "RedQueen.Systems.Save"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

@@ -1,0 +1,19 @@
+{
+  "name": "RedQueen.Gameplay.Inventory",
+  "rootNamespace": "RedQueen.Gameplay.Inventory",
+  "references": [
+    "RedQueen.Systems.Core",
+    "RedQueen.Systems.Events",
+    "RedQueen.Gameplay.Interaction",
+    "RedQueen.Systems.Save"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

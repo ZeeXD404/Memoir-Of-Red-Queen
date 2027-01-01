@@ -1,0 +1,36 @@
+{
+  "name": "RedQueen.Editor",
+  "rootNamespace": "RedQueen.Editor",
+  "references": [
+    "RedQueen.Systems.Core",
+    "RedQueen.Systems.Events",
+    "RedQueen.Systems.Input",
+    "RedQueen.Systems.Audio",
+    "RedQueen.Systems.Save",
+    "RedQueen.Systems.Camera",
+    "RedQueen.Systems.GameManager",
+    "RedQueen.Gameplay.Interaction",
+    "RedQueen.Gameplay.Player",
+    "RedQueen.Gameplay.Inventory",
+    "RedQueen.Gameplay.Research",
+    "RedQueen.Gameplay.Experiments",
+    "RedQueen.Gameplay.Environment",
+    "RedQueen.Characters",
+    "RedQueen.AI.Perception",
+    "RedQueen.AI.SintyaAI",
+    "RedQueen.UI",
+    "Unity.AI.Navigation",
+    "Unity.RenderPipelines.Universal.Runtime"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

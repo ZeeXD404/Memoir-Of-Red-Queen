@@ -1,0 +1,17 @@
+{
+  "name": "RedQueen.Systems.Save",
+  "rootNamespace": "RedQueen.Systems.Save",
+  "references": [
+    "RedQueen.Systems.Core",
+    "RedQueen.Systems.Events"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

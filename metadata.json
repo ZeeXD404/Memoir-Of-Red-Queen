@@ -1,6 +1,6 @@
 {
-  "name": "Memoir of Red Queen — Phase 0 & Release Console",
-  "description": "Architecture blueprint, verified Asset Registry, URP platform profiles, hybrid Addressables packaging validator, and GitHub CI/CD release documentation for Memoir of Red Queen (Unity 6 LTS).",
+  "name": "Memoir of Red Queen",
+  "description": "Phase 0 Specification & Architecture Documentation for Memoir of Red Queen (Unity 6 LTS, Windows PC & Android).",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
